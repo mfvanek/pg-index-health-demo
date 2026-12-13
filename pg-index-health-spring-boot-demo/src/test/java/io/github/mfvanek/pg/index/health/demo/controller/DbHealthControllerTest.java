@@ -79,7 +79,12 @@ class DbHealthControllerTest extends BasePgIndexHealthDemoSpringBootTest {
                 "unlogged_tables:0",
                 "unlogged_sequences:0",
                 "columns_with_enum_type:0",
-                "cyclic_foreign_keys:0"
+                "cyclic_foreign_keys:0",
+                "primary_keys_with_integer_type:0",
+                "columns_with_nullable_boolean:0",
+                "partitioned_tables_without_partitions:0",
+                "unique_indexes_with_nullable_columns:0",
+                "unique_indexes_containing_another_unique_key:0"
             );
     }
 }

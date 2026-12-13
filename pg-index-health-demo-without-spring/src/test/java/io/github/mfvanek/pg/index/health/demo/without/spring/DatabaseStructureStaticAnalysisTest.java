@@ -57,6 +57,10 @@ class DatabaseStructureStaticAnalysisTest extends DatabaseAwareTestBase {
     private static final String ORDER_ITEM_TABLE = "order_item";
     private static final String ORDERS_TABLE = "orders";
     private static final String ORDER_ID_COLUMN = "order_id";
+    private static final String ID_COLUMN = "id";
+    private static final String SKU_COLUMN = "sku";
+    private static final String PHONE_COLUMN = "phone";
+    private static final String FIRST_NAME_COLUMN = "first_name";
     private static final String DICTIONARY_TABLE = "\"dictionary-to-delete\"";
     private static final String COURIER_TABLE = "courier";
     private static final String REPORTS_TABLE = "reports";
@@ -133,11 +137,13 @@ class DatabaseStructureStaticAnalysisTest extends DatabaseAwareTestBase {
                         // HOW TO FIX: do not manually create index for column with unique constraint
                         .containsExactly(
                             DuplicatedIndexes.of(
-                                Index.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L),
-                                Index.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L)),
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L, Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)),
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L, Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN))),
                             DuplicatedIndexes.of(
-                                Index.of(ctx, ORDER_ITEM_TABLE, "i_order_item_sku_order_id_unique", 8_192L),
-                                Index.of(ctx, ORDER_ITEM_TABLE, "order_item_sku_order_id_key", 8_192L))
+                                IndexWithColumns.of(ctx, ORDER_ITEM_TABLE, "i_order_item_sku_order_id_unique", 8_192L,
+                                    Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN), Column.ofBigint(ctx, ORDER_ITEM_TABLE, ORDER_ID_COLUMN)),
+                                IndexWithColumns.of(ctx, ORDER_ITEM_TABLE, "order_item_sku_order_id_key", 8_192L,
+                                    Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN), Column.ofBigint(ctx, ORDER_ITEM_TABLE, ORDER_ID_COLUMN)))
                         );
 
                     case "INTERSECTED_INDEXES" -> checksAssert
@@ -146,14 +152,19 @@ class DatabaseStructureStaticAnalysisTest extends DatabaseAwareTestBase {
                         // HOW TO FIX: consider using an index with a different column order or just delete unnecessary indexes
                         .containsExactly(
                             DuplicatedIndexes.of(
-                                Index.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L),
-                                Index.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L)),
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "i_buyer_first_name", 16_384L, Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN)),
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "i_buyer_names", 16_384L,
+                                    Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN),
+                                    Column.ofVarchar(ctx, BUYER_TABLE, "last_name"),
+                                    Column.ofNullableVarchar(ctx, BUYER_TABLE, "middle_name"))),
                             DuplicatedIndexes.of(
-                                Index.of(ctx, BUYER_TABLE, "i_buyer_first_name", 16_384L),
-                                Index.of(ctx, BUYER_TABLE, "i_buyer_names", 16_384L)),
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L,
+                                    Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN), Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN)),
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L, Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN))),
                             DuplicatedIndexes.of(
-                                Index.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L),
-                                Index.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L))
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L,
+                                    Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN), Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN)),
+                                IndexWithColumns.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L, Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)))
                         );
 
                     case "FOREIGN_KEYS_WITHOUT_INDEX" -> checksAssert
@@ -216,7 +227,7 @@ class DatabaseStructureStaticAnalysisTest extends DatabaseAwareTestBase {
                         .asInstanceOf(list(ColumnWithSerialType.class))
                         .hasSize(1)
                         .containsExactly(
-                            ColumnWithSerialType.ofBigSerial(ctx, COURIER_TABLE, "id", "courier_id_seq")
+                            ColumnWithSerialType.ofBigSerial(ctx, COURIER_TABLE, ID_COLUMN, "courier_id_seq")
                         );
 
                     case "DUPLICATED_FOREIGN_KEYS" -> checksAssert
@@ -278,16 +289,16 @@ class DatabaseStructureStaticAnalysisTest extends DatabaseAwareTestBase {
                         .hasSize(12)
                         .containsExactly(
                             Column.ofVarchar(ctx, BUYER_TABLE, "email"),
-                            Column.ofVarchar(ctx, BUYER_TABLE, "first_name"),
+                            Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN),
                             Column.ofNullableVarchar(ctx, BUYER_TABLE, "ip_address"),
                             Column.ofVarchar(ctx, BUYER_TABLE, "last_name"),
                             Column.ofNullableVarchar(ctx, BUYER_TABLE, "middle_name"),
-                            Column.ofVarchar(ctx, BUYER_TABLE, "phone"),
+                            Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN),
                             Column.ofVarchar(ctx, COURIER_TABLE, "email"),
-                            Column.ofVarchar(ctx, COURIER_TABLE, "first_name"),
+                            Column.ofVarchar(ctx, COURIER_TABLE, FIRST_NAME_COLUMN),
                             Column.ofVarchar(ctx, COURIER_TABLE, "last_name"),
-                            Column.ofVarchar(ctx, COURIER_TABLE, "phone"),
-                            Column.ofVarchar(ctx, ORDER_ITEM_TABLE, "sku"),
+                            Column.ofVarchar(ctx, COURIER_TABLE, PHONE_COLUMN),
+                            Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN),
                             Column.ofVarchar(ctx, "warehouse", "name")
                         );
 

@@ -38,6 +38,10 @@ private const val BUYER_TABLE = "buyer"
 private const val ORDER_ITEM_TABLE = "order_item"
 private const val ORDERS_TABLE = "orders"
 private const val ORDER_ID_COLUMN = "order_id"
+private const val ID_COLUMN = "id"
+private const val SKU_COLUMN = "sku"
+private const val PHONE_COLUMN = "phone"
+private const val FIRST_NAME_COLUMN = "first_name"
 private const val DICTIONARY_TABLE = "\"dictionary-to-delete\""
 private const val COURIER_TABLE = "courier"
 private const val REPORTS_TABLE = "reports"
@@ -97,12 +101,38 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             // HOW TO FIX: do not manually create index for column with unique constraint
                             .containsExactly(
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "idx_buyer_pk",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "buyer_pkey",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    )
                                 ),
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, ORDER_ITEM_TABLE, "i_order_item_sku_order_id_unique", 8_192L),
-                                    Index.of(ctx, ORDER_ITEM_TABLE, "order_item_sku_order_id_key", 8_192L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        ORDER_ITEM_TABLE,
+                                        "i_order_item_sku_order_id_unique",
+                                        8_192L,
+                                        Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN),
+                                        Column.ofBigint(ctx, ORDER_ITEM_TABLE, ORDER_ID_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        ORDER_ITEM_TABLE,
+                                        "order_item_sku_order_id_key",
+                                        8_192L,
+                                        Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN),
+                                        Column.ofBigint(ctx, ORDER_ITEM_TABLE, ORDER_ID_COLUMN)
+                                    )
                                 )
                             )
 
@@ -112,16 +142,56 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             // HOW TO FIX: consider using an index with a different column order or just delete unnecessary indexes
                             .containsExactly(
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_first_name",
+                                        16_384L,
+                                        Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_names",
+                                        16_384L,
+                                        Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN),
+                                        Column.ofVarchar(ctx, BUYER_TABLE, "last_name"),
+                                        Column.ofNullableVarchar(ctx, BUYER_TABLE, "middle_name")
+                                    )
                                 ),
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_first_name", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_names", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_id_phone",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN),
+                                        Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "buyer_pkey",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    )
                                 ),
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_id_phone",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN),
+                                        Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "idx_buyer_pk",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    )
                                 )
                             )
 
@@ -312,16 +382,16 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             .hasSize(12)
                             .containsExactly(
                                 Column.ofVarchar(ctx, BUYER_TABLE, "email"),
-                                Column.ofVarchar(ctx, BUYER_TABLE, "first_name"),
+                                Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN),
                                 Column.ofNullableVarchar(ctx, BUYER_TABLE, "ip_address"),
                                 Column.ofVarchar(ctx, BUYER_TABLE, "last_name"),
                                 Column.ofNullableVarchar(ctx, BUYER_TABLE, "middle_name"),
-                                Column.ofVarchar(ctx, BUYER_TABLE, "phone"),
+                                Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN),
                                 Column.ofVarchar(ctx, COURIER_TABLE, "email"),
-                                Column.ofVarchar(ctx, COURIER_TABLE, "first_name"),
+                                Column.ofVarchar(ctx, COURIER_TABLE, FIRST_NAME_COLUMN),
                                 Column.ofVarchar(ctx, COURIER_TABLE, "last_name"),
-                                Column.ofVarchar(ctx, COURIER_TABLE, "phone"),
-                                Column.ofVarchar(ctx, ORDER_ITEM_TABLE, "sku"),
+                                Column.ofVarchar(ctx, COURIER_TABLE, PHONE_COLUMN),
+                                Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN),
                                 Column.ofVarchar(ctx, "warehouse", "name")
                             )
 

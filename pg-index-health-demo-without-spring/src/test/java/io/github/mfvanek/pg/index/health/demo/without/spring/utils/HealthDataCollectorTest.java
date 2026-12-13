@@ -91,7 +91,12 @@ class HealthDataCollectorTest extends DatabaseAwareTestBase {
             "2000-01-01T00:00:00Z\tdb_indexes_health\tunlogged_tables\t0",
             "2000-01-01T00:00:00Z\tdb_indexes_health\tunlogged_sequences\t0",
             "2000-01-01T00:00:00Z\tdb_indexes_health\tcolumns_with_enum_type\t0",
-            "2000-01-01T00:00:00Z\tdb_indexes_health\tcyclic_foreign_keys\t0");
+            "2000-01-01T00:00:00Z\tdb_indexes_health\tcyclic_foreign_keys\t0",
+            "2000-01-01T00:00:00Z\tdb_indexes_health\tprimary_keys_with_integer_type\t0",
+            "2000-01-01T00:00:00Z\tdb_indexes_health\tcolumns_with_nullable_boolean\t0",
+            "2000-01-01T00:00:00Z\tdb_indexes_health\tpartitioned_tables_without_partitions\t0",
+            "2000-01-01T00:00:00Z\tdb_indexes_health\tunique_indexes_with_nullable_columns\t0",
+            "2000-01-01T00:00:00Z\tdb_indexes_health\tunique_indexes_containing_another_unique_key\t0");
         final List<String> healthData = HealthDataCollector.collectHealthData(getConnectionFactory(), getConnectionCredentials());
         assertThat(healthData)
             .hasSameSizeAs(Diagnostic.values())
