@@ -24,9 +24,9 @@ plugins {
 }
 
 dependencies {
-    errorprone("com.google.errorprone:error_prone_core:2.50.0")
+    errorprone("com.google.errorprone:error_prone_core:2.53.0")
     errorprone("jp.skypencil.errorprone.slf4j:errorprone-slf4j:0.1.29")
-    errorprone("com.uber.nullaway:nullaway:0.14.2")
+    errorprone("com.uber.nullaway:nullaway:0.14.4")
 
     spotbugsSlf4j("org.slf4j:slf4j-simple:2.0.20")
     spotbugsPlugins("jp.skypencil.findbugs.slf4j:bug-pattern:1.5.0")
@@ -65,7 +65,7 @@ lombok {
 }
 
 checkstyle {
-    toolVersion = "14.3.0"
+    toolVersion = "14.5.0"
     configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
     isIgnoreFailures = false
     maxWarnings = 0
@@ -73,14 +73,14 @@ checkstyle {
 }
 
 pmd {
-    toolVersion = "7.28.0"
+    toolVersion = "7.30.0"
     isConsoleOutput = true
     ruleSetFiles = files("${rootDir}/config/pmd/pmd.xml")
     ruleSets = listOf()
 }
 
 spotbugs {
-    toolVersion.set("4.10.4")
+    toolVersion.set("4.10.5")
     showProgress.set(true)
     effort.set(Effort.MAX)
     reportLevel.set(Confidence.LOW)

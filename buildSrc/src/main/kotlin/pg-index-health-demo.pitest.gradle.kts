@@ -15,13 +15,13 @@ plugins {
 dependencies {
     testImplementation("org.junit.platform:junit-platform-launcher")
 
-    pitest("it.mulders.stryker:pit-dashboard-reporter:0.3.20")
+    pitest("it.mulders.stryker:pit-dashboard-reporter:0.3.23")
 }
 
 pitest {
     verbosity = "DEFAULT"
     junit5PluginVersion = "1.2.3"
-    pitestVersion = "1.30.0"
+    pitestVersion = "1.30.2"
     threads = 4
     jvmArgs.add("-Duser.language=en")
     if (System.getenv("STRYKER_DASHBOARD_API_KEY") != null) {

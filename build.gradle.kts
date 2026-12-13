@@ -9,7 +9,7 @@ plugins {
 
 allprojects {
     group = "io.github.mfvanek"
-    version = "0.50.2"
+    version = "0.60.0"
 
     repositories {
         mavenCentral()
@@ -27,7 +27,7 @@ dependencies {
 
 tasks {
     wrapper {
-        gradleVersion = "9.8.2"
+        gradleVersion = "9.9.4"
     }
 
     check {

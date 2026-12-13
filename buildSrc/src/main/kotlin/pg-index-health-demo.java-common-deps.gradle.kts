@@ -14,11 +14,11 @@ configurations.configureEach {
 }
 
 dependencies {
-    implementation(platform("io.github.mfvanek:pg-index-health-bom:0.50.2"))
+    implementation(platform("io.github.mfvanek:pg-index-health-bom:0.60.0"))
     implementation(platform("org.testcontainers:testcontainers-bom:2.0.5"))
 
     implementation("org.jspecify:jspecify:1.0.1")
-    implementation("org.postgresql:postgresql:42.7.13")
+    implementation("org.postgresql:postgresql:42.7.15")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation(platform("org.assertj:assertj-bom:3.27.7"))

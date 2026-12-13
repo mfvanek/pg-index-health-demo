@@ -12,7 +12,7 @@ import io.github.mfvanek.pg.core.checks.common.Diagnostic
 import io.github.mfvanek.pg.index.health.demo.kotlin.utils.BasePgIndexHealthDemoSpringBootTest
 import io.github.mfvanek.pg.model.column.Column
 import io.github.mfvanek.pg.model.column.ColumnWithSerialType
-import io.github.mfvanek.pg.model.column.ColumnWithType
+import io.github.mfvanek.pg.model.column.PgColumnType
 import io.github.mfvanek.pg.model.constraint.Constraint
 import io.github.mfvanek.pg.model.constraint.ConstraintType
 import io.github.mfvanek.pg.model.constraint.DuplicatedForeignKeys
@@ -38,6 +38,10 @@ private const val BUYER_TABLE = "buyer"
 private const val ORDER_ITEM_TABLE = "order_item"
 private const val ORDERS_TABLE = "orders"
 private const val ORDER_ID_COLUMN = "order_id"
+private const val ID_COLUMN = "id"
+private const val SKU_COLUMN = "sku"
+private const val PHONE_COLUMN = "phone"
+private const val FIRST_NAME_COLUMN = "first_name"
 private const val DICTIONARY_TABLE = "\"dictionary-to-delete\""
 private const val COURIER_TABLE = "courier"
 private const val REPORTS_TABLE = "reports"
@@ -54,7 +58,7 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
     fun checkPostgresVersion() {
         val pgVersion: String? = jdbcTemplate.queryForObject("select version();", String::class.java)
         assertThat(pgVersion)
-            .startsWith("PostgreSQL 18.7")
+            .startsWith("PostgreSQL 19.0")
     }
 
     @Test
@@ -97,12 +101,38 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             // HOW TO FIX: do not manually create index for column with unique constraint
                             .containsExactly(
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "idx_buyer_pk",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "buyer_pkey",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    )
                                 ),
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, ORDER_ITEM_TABLE, "i_order_item_sku_order_id_unique", 8_192L),
-                                    Index.of(ctx, ORDER_ITEM_TABLE, "order_item_sku_order_id_key", 8_192L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        ORDER_ITEM_TABLE,
+                                        "i_order_item_sku_order_id_unique",
+                                        8_192L,
+                                        Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN),
+                                        Column.ofBigint(ctx, ORDER_ITEM_TABLE, ORDER_ID_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        ORDER_ITEM_TABLE,
+                                        "order_item_sku_order_id_key",
+                                        8_192L,
+                                        Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN),
+                                        Column.ofBigint(ctx, ORDER_ITEM_TABLE, ORDER_ID_COLUMN)
+                                    )
                                 )
                             )
 
@@ -112,16 +142,56 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             // HOW TO FIX: consider using an index with a different column order or just delete unnecessary indexes
                             .containsExactly(
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "buyer_pkey", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_first_name",
+                                        16_384L,
+                                        Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_names",
+                                        16_384L,
+                                        Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN),
+                                        Column.ofVarchar(ctx, BUYER_TABLE, "last_name"),
+                                        Column.ofNullableVarchar(ctx, BUYER_TABLE, "middle_name")
+                                    )
                                 ),
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_first_name", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_names", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_id_phone",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN),
+                                        Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "buyer_pkey",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    )
                                 ),
                                 DuplicatedIndexes.of(
-                                    Index.of(ctx, BUYER_TABLE, "i_buyer_id_phone", 16_384L),
-                                    Index.of(ctx, BUYER_TABLE, "idx_buyer_pk", 16_384L)
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "i_buyer_id_phone",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN),
+                                        Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN)
+                                    ),
+                                    IndexWithColumns.of(
+                                        ctx,
+                                        BUYER_TABLE,
+                                        "idx_buyer_pk",
+                                        16_384L,
+                                        Column.ofBigint(ctx, BUYER_TABLE, ID_COLUMN)
+                                    )
                                 )
                             )
 
@@ -130,26 +200,26 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             .hasSize(5)
                             // HOW TO FIX: create indexes on columns under foreign key constraint
                             .containsExactly(
-                                ForeignKey.ofNotNullColumn(
+                                ForeignKey.ofBigint(
                                     ctx,
                                     ORDER_ITEM_TABLE,
                                     "order_item_order_id_fk_duplicate",
                                     ORDER_ID_COLUMN
                                 ),
-                                ForeignKey.ofNotNullColumn(
+                                ForeignKey.ofBigint(
                                     ctx,
                                     ORDER_ITEM_TABLE,
                                     "order_item_order_id_fkey",
                                     ORDER_ID_COLUMN
                                 ),
-                                ForeignKey.ofNotNullColumn(
+                                ForeignKey.ofInteger(
                                     ctx,
                                     ORDER_ITEM_TABLE,
                                     "order_item_warehouse_id_fk",
                                     "warehouse_id"
                                 ),
-                                ForeignKey.ofNotNullColumn(ctx, ORDERS_TABLE, "orders_buyer_id_fkey", "buyer_id"),
-                                ForeignKey.ofNullableColumn(ctx, "payment", "payment_order_id_fkey", ORDER_ID_COLUMN)
+                                ForeignKey.ofBigint(ctx, ORDERS_TABLE, "orders_buyer_id_fkey", "buyer_id"),
+                                ForeignKey.ofNullableBigint(ctx, "payment", "payment_order_id_fkey", ORDER_ID_COLUMN)
                             )
 
                     "TABLES_WITHOUT_PRIMARY_KEY" ->
@@ -166,9 +236,9 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             .hasSize(1)
                             // HOW TO FIX: consider excluding null values from the index if it's possible
                             .containsExactly(
-                                IndexWithColumns.ofSingle(
+                                IndexWithColumns.of(
                                     Index.of(ctx, BUYER_TABLE, "i_buyer_middle_name", 16_384L),
-                                    Column.ofNullable(ctx, BUYER_TABLE, "middle_name")
+                                    Column.ofNullableVarchar(ctx, BUYER_TABLE, "middle_name")
                                 )
                             )
 
@@ -176,12 +246,12 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                         checksAssert
                             .hasSize(1)
                             .containsExactly(
-                                IndexWithColumns.ofSingle(
+                                IndexWithColumns.of(
                                     ctx,
                                     ORDERS_TABLE,
                                     "i_orders_preorder",
                                     8_192L,
-                                    Column.ofNotNull(ctx, ORDERS_TABLE, "preorder")
+                                    Column.ofBoolean(ctx, ORDERS_TABLE, "preorder")
                                 )
                             )
 
@@ -201,12 +271,12 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                         checksAssert
                             .hasSize(1)
                             .containsExactly(
-                                IndexWithColumns.ofSingle(
+                                IndexWithColumns.of(
                                     ctx,
                                     ORDER_ITEM_TABLE,
                                     "order_item_categories_idx",
                                     8_192L,
-                                    Column.ofNullable(ctx, ORDER_ITEM_TABLE, "categories")
+                                    Column.ofNullable(ctx, ORDER_ITEM_TABLE, "categories", PgColumnType.TEXT.arrayType)
                                 )
                             )
 
@@ -223,7 +293,8 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             .containsExactly(
                                 ColumnWithSerialType.ofBigSerial(
                                     ctx,
-                                    Column.ofNotNull(ctx, COURIER_TABLE, "id"),
+                                    COURIER_TABLE,
+                                    "id",
                                     "courier_id_seq"
                                 )
                             )
@@ -233,13 +304,13 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             .hasSize(1)
                             .containsExactly(
                                 DuplicatedForeignKeys.of(
-                                    ForeignKey.ofNotNullColumn(
+                                    ForeignKey.ofBigint(
                                         ctx,
                                         ORDER_ITEM_TABLE,
                                         "order_item_order_id_fk_duplicate",
                                         ORDER_ID_COLUMN
                                     ),
-                                    ForeignKey.ofNotNullColumn(
+                                    ForeignKey.ofBigint(
                                         ctx,
                                         ORDER_ITEM_TABLE,
                                         "order_item_order_id_fkey",
@@ -263,7 +334,7 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                         checksAssert
                             .hasSize(1)
                             .containsExactly(
-                                ForeignKey.ofNotNullColumn(
+                                ForeignKey.ofInteger(
                                     ctx,
                                     ORDER_ITEM_TABLE,
                                     "order_item_warehouse_id_fk",
@@ -283,7 +354,7 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                         checksAssert
                             .hasSize(1)
                             .containsExactly(
-                                TableWithColumns.ofNotNullColumn(ctx, DICTIONARY_TABLE, "\"dict-id\"")
+                                TableWithColumns.ofBigint(ctx, DICTIONARY_TABLE, "\"dict-id\"")
                             )
 
                     "OBJECTS_NOT_FOLLOWING_NAMING_CONVENTION" ->
@@ -303,25 +374,25 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                         checksAssert
                             .hasSize(1)
                             .containsExactly(
-                                Column.ofNotNull(ctx, DICTIONARY_TABLE, "\"dict-id\"")
+                                Column.ofBigint(ctx, DICTIONARY_TABLE, "\"dict-id\"")
                             )
 
                     "COLUMNS_WITH_FIXED_LENGTH_VARCHAR" ->
                         checksAssert
                             .hasSize(12)
                             .containsExactly(
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, BUYER_TABLE, "email")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, BUYER_TABLE, "first_name")),
-                                ColumnWithType.ofVarchar(Column.ofNullable(ctx, BUYER_TABLE, "ip_address")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, BUYER_TABLE, "last_name")),
-                                ColumnWithType.ofVarchar(Column.ofNullable(ctx, BUYER_TABLE, "middle_name")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, BUYER_TABLE, "phone")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, COURIER_TABLE, "email")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, COURIER_TABLE, "first_name")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, COURIER_TABLE, "last_name")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, COURIER_TABLE, "phone")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, ORDER_ITEM_TABLE, "sku")),
-                                ColumnWithType.ofVarchar(Column.ofNotNull(ctx, "warehouse", "name"))
+                                Column.ofVarchar(ctx, BUYER_TABLE, "email"),
+                                Column.ofVarchar(ctx, BUYER_TABLE, FIRST_NAME_COLUMN),
+                                Column.ofNullableVarchar(ctx, BUYER_TABLE, "ip_address"),
+                                Column.ofVarchar(ctx, BUYER_TABLE, "last_name"),
+                                Column.ofNullableVarchar(ctx, BUYER_TABLE, "middle_name"),
+                                Column.ofVarchar(ctx, BUYER_TABLE, PHONE_COLUMN),
+                                Column.ofVarchar(ctx, COURIER_TABLE, "email"),
+                                Column.ofVarchar(ctx, COURIER_TABLE, FIRST_NAME_COLUMN),
+                                Column.ofVarchar(ctx, COURIER_TABLE, "last_name"),
+                                Column.ofVarchar(ctx, COURIER_TABLE, PHONE_COLUMN),
+                                Column.ofVarchar(ctx, ORDER_ITEM_TABLE, SKU_COLUMN),
+                                Column.ofVarchar(ctx, "warehouse", "name")
                             )
 
                     "ALL_PRIMARY_KEYS_MUST_BE_NAMED_AS_ID" ->
@@ -330,10 +401,8 @@ internal class DatabaseStructureStaticAnalysisTest : BasePgIndexHealthDemoSpring
                             .containsExactly(
                                 TableWithColumns.of(
                                     Table.of(ctx, REPORTS_TABLE),
-                                    listOf(
-                                        Column.ofNotNull(ctx, REPORTS_TABLE, "report_date"),
-                                        Column.ofNotNull(ctx, REPORTS_TABLE, "shop_id")
-                                    )
+                                    Column.ofDate(ctx, REPORTS_TABLE, "report_date"),
+                                    Column.ofBigint(ctx, REPORTS_TABLE, "shop_id")
                                 )
                             )
 

@@ -38,11 +38,11 @@ class ActuatorEndpointTest : BasePgIndexHealthDemoSpringBootTest() {
     @CsvSource(
         value = [
             "prometheus|jvm_threads_live_threads|text/plain",
-            "health|{\"groups\":[\"liveness\",\"readiness\"],\"status\":\"UP\"}|application/json",
-            "health/liveness|{\"status\":\"UP\"}|application/json",
-            "health/readiness|{\"status\":\"UP\"}|application/json",
-            "liquibase|{\"contexts\":{\"pg-index-health-spring-boot-kotlin-demo\":{\"liquibaseBeans\":{\"liquibase\":{\"changeSets\"|application/json",
-            "info|\"version\":|application/json"
+            """health|{"groups":["liveness","readiness"],"status":"UP"}|application/json""",
+            """health/liveness|{"status":"UP"}|application/json""",
+            """health/readiness|{"status":"UP"}|application/json""",
+            """liquibase|{"contexts":{"pg-index-health-spring-boot-kotlin-demo":{"liquibaseBeans":{"liquibase":{"changeSets"|application/json""",
+            """info|"version":|application/json"""
         ],
         delimiter = '|'
     )
@@ -95,7 +95,7 @@ class ActuatorEndpointTest : BasePgIndexHealthDemoSpringBootTest() {
             .returnResult()
             .responseBody
         assertThat(result)
-            .isEqualTo("{\"status\":\"UP\"}")
+            .isEqualTo("""{"status":"UP"}""")
 
         val metricsResult = actuatorClient.get()
             .uri { uriBuilder ->
