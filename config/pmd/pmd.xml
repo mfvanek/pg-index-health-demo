@@ -9,6 +9,7 @@
         <exclude name="UnitTestContainsTooManyAsserts"/> <!-- useless -->
         <exclude name="GuardLogStatement"/> <!-- useless -->
         <exclude name="ImplicitFunctionalInterface"/> <!-- useless -->
+        <exclude name="ControlFlowInTest"/>
     </rule>
 
     <rule ref="category/java/bestpractices.xml/AbstractClassWithoutAbstractMethod">
@@ -32,6 +33,7 @@
         <exclude name="CallSuperInConstructor"/> <!-- useless -->
         <exclude name="EmptyMethodInAbstractClassShouldBeAbstract"/> <!-- useless -->
         <exclude name="UnnecessaryConstructor"/> <!-- useless -->
+        <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/>
     </rule>
 
     <rule ref="category/java/codestyle.xml/ClassNamingConventions">
