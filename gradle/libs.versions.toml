@@ -1,6 +1,6 @@
 [versions]
-detekt = "2.0.0-alpha.6"
-spring-boot-v4 = "4.0.9"
+detekt = "2.0.0-alpha.7"
+spring-boot-v4 = "4.0.10"
 
 [libraries]
 detekt = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
@@ -9,7 +9,7 @@ detekt-libraries = { group = "dev.detekt", name = "detekt-rules-libraries", vers
 spring-boot-v4-dependencies = { group = "org.springframework.boot", name = "spring-boot-dependencies", version.ref = "spring-boot-v4" }
 springdoc-openapi-bom = "org.springdoc:springdoc-openapi-bom:3.0.3"
 commons-lang3 = "org.apache.commons:commons-lang3:3.22.0"
-liquibase-core = "org.liquibase:liquibase-core:5.0.4"
+liquibase-core = "org.liquibase:liquibase-core:5.0.5"
 liquibase-sessionlock = "com.github.blagerweij:liquibase-sessionlock:1.6.9"
 netty-all = "io.netty:netty-all:4.2.21.Final"
 kotlin-logging = "io.github.oshai:kotlin-logging-jvm:8.0.7"
