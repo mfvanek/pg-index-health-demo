@@ -8,6 +8,8 @@ spring:
         pool:
             enabled: true
             max-size: 10
+            max-acquire-time: 5s # Per attempt, there are two of them. By default, a request waits for a free connection forever
+            max-create-connection-time: 5s
     security:
         user:
             name: demouser

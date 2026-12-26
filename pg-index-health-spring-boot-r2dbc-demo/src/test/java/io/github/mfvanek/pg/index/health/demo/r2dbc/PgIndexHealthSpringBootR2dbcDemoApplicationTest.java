@@ -10,13 +10,20 @@ package io.github.mfvanek.pg.index.health.demo.r2dbc;
 import io.github.mfvanek.pg.connection.HighAvailabilityPgConnection;
 import io.github.mfvanek.pg.index.health.demo.r2dbc.utils.BasePgIndexHealthDemoSpringBootTest;
 import io.r2dbc.pool.ConnectionPool;
+import io.r2dbc.spi.Connection;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import reactor.core.publisher.Flux;
 
+import java.time.Duration;
+import java.util.List;
+import java.util.Objects;
 import javax.sql.DataSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,6 +65,33 @@ class PgIndexHealthSpringBootR2dbcDemoApplicationTest extends BasePgIndexHealthD
     @DisplayName("Does not throw exception when query does not exceed timeout")
     void exceptionNotThrownWithNotLongQuery() {
         assertThatNoException().isThrownBy(() -> executeQuery("select pg_sleep(0.9);"));
+    }
+
+    @Test
+    @DisplayName("Requests fail instead of waiting forever when all connections are busy")
+    void exhaustedPoolShouldNotHangRequests() {
+        final ConnectionPool pool = context.getBean(ConnectionPool.class);
+        final List<Connection> connections = Flux.range(0, 10)
+            .flatMap(i -> pool.create())
+            .collectList()
+            .block();
+        try {
+            final HttpStatusCode status = webTestClient.mutate()
+                .responseTimeout(Duration.ofSeconds(15L))
+                .build()
+                .get()
+                .uri("/readyz")
+                .headers(this::setUpBasicAuth)
+                .exchange()
+                .returnResult(String.class)
+                .getStatus();
+            assertThat(status)
+                .isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
+        } finally {
+            Flux.fromIterable(Objects.requireNonNull(connections))
+                .flatMap(Connection::close)
+                .blockLast();
+        }
     }
 
     private void executeQuery(final String sql) {

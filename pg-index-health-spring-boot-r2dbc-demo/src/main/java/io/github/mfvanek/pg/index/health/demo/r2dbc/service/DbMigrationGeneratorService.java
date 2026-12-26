@@ -67,15 +67,24 @@ public class DbMigrationGeneratorService {
     }
 
     private Mono<Void> runGeneratedMigrations(final List<String> generatedMigrations) {
+        // An interrupted "create index concurrently" leaves an invalid index, so the statement timeout is turned off.
+        // It is done inside the closure: the timeout must be reset even if the request is cancelled at that moment
         return databaseClient.inConnection(connection -> Mono.usingWhen(
-                // An interrupted "create index concurrently" leaves an invalid index, so the statement timeout is turned off
-                execute(connection, "set statement_timeout = 0").thenReturn(connection),
+                Mono.just(connection),
                 c -> Flux.fromIterable(generatedMigrations)
-                    .concatMap(migration -> execute(c, migration))
+                    .startWith("set statement_timeout = 0")
+                    .concatMap(sql -> execute(c, sql))
                     .then(),
-                c -> execute(c, "reset statement_timeout")))
+                DbMigrationGeneratorService::resetStatementTimeout))
             .doOnError(DataAccessException.class, e -> log.error("Error running migration", e))
             .onErrorComplete(DataAccessException.class);
+    }
+
+    private static Mono<Void> resetStatementTimeout(final Connection connection) {
+        // An error here means that the connection is broken. It must not replace the original error of the migration
+        return execute(connection, "reset statement_timeout")
+            .doOnError(e -> log.warn("Could not reset statement timeout", e))
+            .onErrorComplete();
     }
 
     private static Mono<Void> execute(final Connection connection, final String sql) {
