@@ -11,7 +11,7 @@ import io.github.mfvanek.pg.connection.PrimaryHostDeterminerImpl;
 import io.github.mfvanek.pg.connection.factory.ConnectionCredentials;
 import io.github.mfvanek.pg.connection.factory.HighAvailabilityPgConnectionFactory;
 import io.github.mfvanek.pg.connection.factory.HighAvailabilityPgConnectionFactoryImpl;
-import io.github.mfvanek.pg.connection.factory.PgConnectionFactoryImpl;
+import io.github.mfvanek.pg.connection.jdbc.factory.JdbcPgConnectionFactory;
 import io.github.mfvanek.pg.index.health.demo.without.spring.utils.Consts;
 import io.github.mfvanek.pg.index.health.demo.without.spring.utils.HealthDataCollector;
 import io.github.mfvanek.pg.index.health.demo.without.spring.utils.MigrationRunner;
@@ -33,7 +33,7 @@ public class DemoApp {
         try (PostgreSqlContainerWrapper postgres = PostgreSqlContainerWrapper.withVersion(Consts.PG_VERSION)) {
             MigrationRunner.runMigrations(postgres.getDataSource());
             final HighAvailabilityPgConnectionFactory connectionFactory = new HighAvailabilityPgConnectionFactoryImpl(
-                new PgConnectionFactoryImpl(), new PrimaryHostDeterminerImpl());
+                new JdbcPgConnectionFactory(), new PrimaryHostDeterminerImpl());
             final ConnectionCredentials credentials = ConnectionCredentials.ofUrl(postgres.getUrl(), postgres.getUsername(), postgres.getPassword());
             HealthDataCollector.collectHealthData(connectionFactory, credentials);
             final List<ForeignKey> foreignKeys = MigrationsGenerator.getForeignKeysNotCoveredWithIndex(connectionFactory, credentials);

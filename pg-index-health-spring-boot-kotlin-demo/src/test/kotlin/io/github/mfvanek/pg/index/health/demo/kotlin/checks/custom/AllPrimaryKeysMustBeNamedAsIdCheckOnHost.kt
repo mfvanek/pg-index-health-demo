@@ -8,6 +8,7 @@
 package io.github.mfvanek.pg.index.health.demo.kotlin.checks.custom
 
 import io.github.mfvanek.pg.connection.PgConnection
+import io.github.mfvanek.pg.connection.jdbc.JdbcDbRow
 import io.github.mfvanek.pg.core.checks.common.StandardCheckInfo
 import io.github.mfvanek.pg.core.checks.extractors.TableWithColumnsExtractor
 import io.github.mfvanek.pg.core.checks.host.AbstractCheckOnHost
@@ -43,8 +44,8 @@ class AllPrimaryKeysMustBeNamedAsIdCheckOnHost(pgConnection: PgConnection, priva
         ),
         TableWithColumnsExtractor.of()
     ) {
-    override fun doCheck(pgContext: PgContext): List<TableWithColumns> = jdbcClient.sql(checkInfo.getSqlQuery())
+    override fun doCheck(pgContext: PgContext): List<TableWithColumns> = jdbcClient.sql(checkInfo.sqlQuery.sql)
         .param("schema_name_param", pgContext.schemaName)
-        .query<TableWithColumns> { rs: ResultSet, rowNum: Int -> rowMapper.mapRow(rs, rowNum) }
+        .query<TableWithColumns> { rs: ResultSet, _: Int -> rowMapper.extractData(JdbcDbRow.of(rs)) }
         .list()
 }

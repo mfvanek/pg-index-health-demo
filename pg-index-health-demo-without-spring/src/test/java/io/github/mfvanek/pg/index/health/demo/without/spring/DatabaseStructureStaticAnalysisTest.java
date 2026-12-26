@@ -8,7 +8,7 @@
 package io.github.mfvanek.pg.index.health.demo.without.spring;
 
 import io.github.mfvanek.pg.connection.PgConnection;
-import io.github.mfvanek.pg.connection.PgConnectionImpl;
+import io.github.mfvanek.pg.connection.jdbc.JdbcPgConnection;
 import io.github.mfvanek.pg.core.checks.common.CheckTypeAware;
 import io.github.mfvanek.pg.core.checks.common.DatabaseCheckOnHost;
 import io.github.mfvanek.pg.core.checks.common.Diagnostic;
@@ -68,8 +68,9 @@ class DatabaseStructureStaticAnalysisTest extends DatabaseAwareTestBase {
     private final PgContext ctx = PgContext.of("demo");
     private final List<DatabaseCheckOnHost<? extends @NonNull DbObject>> checks;
 
+    @SuppressWarnings("PMD.CloseResource") // the connection does not own the data source, so there is nothing to close
     DatabaseStructureStaticAnalysisTest() {
-        final PgConnection pgConnection = PgConnectionImpl.of(getDataSource(), getHost());
+        final PgConnection pgConnection = JdbcPgConnection.of(getDataSource(), getHost());
         final List<DatabaseCheckOnHost<? extends @NonNull DbObject>> all = new ArrayList<>(new StandardChecksOnHost().apply(pgConnection));
         all.add(new AllDateTimeColumnsShouldEndWithAtCheckOnHost(pgConnection));
         all.add(new AllPrimaryKeysMustBeNamedAsIdCheckOnHost(pgConnection));

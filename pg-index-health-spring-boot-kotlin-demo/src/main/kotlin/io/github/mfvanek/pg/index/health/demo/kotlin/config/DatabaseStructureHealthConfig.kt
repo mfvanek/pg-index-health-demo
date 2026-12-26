@@ -12,7 +12,7 @@ import io.github.mfvanek.pg.connection.PrimaryHostDeterminerImpl
 import io.github.mfvanek.pg.connection.factory.ConnectionCredentials
 import io.github.mfvanek.pg.connection.factory.HighAvailabilityPgConnectionFactory
 import io.github.mfvanek.pg.connection.factory.HighAvailabilityPgConnectionFactoryImpl
-import io.github.mfvanek.pg.connection.factory.PgConnectionFactoryImpl
+import io.github.mfvanek.pg.connection.jdbc.factory.JdbcPgConnectionFactory
 import io.github.mfvanek.pg.core.statistics.StatisticsMaintenanceOnHostImpl
 import io.github.mfvanek.pg.health.checks.cluster.StandardChecksOnCluster
 import io.github.mfvanek.pg.health.checks.management.DatabaseManagement
@@ -41,7 +41,7 @@ class DatabaseStructureHealthConfig {
     @Bean
     fun highAvailabilityPgConnectionFactory(): HighAvailabilityPgConnectionFactory =
         HighAvailabilityPgConnectionFactoryImpl(
-            PgConnectionFactoryImpl(),
+            JdbcPgConnectionFactory(),
             PrimaryHostDeterminerImpl()
         )
 

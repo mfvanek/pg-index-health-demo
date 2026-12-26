@@ -25,6 +25,7 @@ dependencies {
     implementation("org.testcontainers:testcontainers")
     implementation("org.testcontainers:testcontainers-postgresql")
     implementation("io.github.mfvanek:pg-index-health")
+    implementation("io.github.mfvanek:pg-index-health-jdbc-connection")
     implementation("io.github.mfvanek:pg-index-health-logger")
     implementation("io.github.mfvanek:pg-index-health-generator")
     implementation("io.github.mfvanek:pg-index-health-model-jackson3-module")

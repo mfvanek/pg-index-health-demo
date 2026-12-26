@@ -10,8 +10,8 @@ package io.github.mfvanek.pg.index.health.demo.without.spring.utils;
 import io.github.mfvanek.pg.connection.HighAvailabilityPgConnection;
 import io.github.mfvanek.pg.connection.HighAvailabilityPgConnectionImpl;
 import io.github.mfvanek.pg.connection.PgConnection;
-import io.github.mfvanek.pg.connection.PgConnectionImpl;
 import io.github.mfvanek.pg.connection.host.PgHostImpl;
+import io.github.mfvanek.pg.connection.jdbc.JdbcPgConnection;
 import io.github.mfvanek.pg.core.statistics.StatisticsMaintenanceOnHostImpl;
 import io.github.mfvanek.pg.core.utils.ClockHolder;
 import io.github.mfvanek.pg.health.checks.management.DatabaseManagement;
@@ -33,7 +33,7 @@ public final class StatisticsCollector {
 
     public static ZonedDateTime resetStatistics(final DataSource dataSource,
                                                 final String databaseUrl) {
-        final PgConnection pgConnection = PgConnectionImpl.of(dataSource, PgHostImpl.ofUrl(databaseUrl));
+        final PgConnection pgConnection = JdbcPgConnection.of(dataSource, PgHostImpl.ofUrl(databaseUrl));
         try (HighAvailabilityPgConnection haPgConnection = HighAvailabilityPgConnectionImpl.of(pgConnection)) {
             final DatabaseManagement databaseManagement = new DatabaseManagementImpl(haPgConnection, StatisticsMaintenanceOnHostImpl::new);
             databaseManagement.resetStatistics();

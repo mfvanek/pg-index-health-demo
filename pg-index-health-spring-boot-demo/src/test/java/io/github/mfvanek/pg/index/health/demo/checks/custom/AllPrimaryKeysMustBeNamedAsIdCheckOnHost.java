@@ -8,6 +8,7 @@
 package io.github.mfvanek.pg.index.health.demo.checks.custom;
 
 import io.github.mfvanek.pg.connection.PgConnection;
+import io.github.mfvanek.pg.connection.jdbc.JdbcDbRow;
 import io.github.mfvanek.pg.core.checks.common.StandardCheckInfo;
 import io.github.mfvanek.pg.core.checks.extractors.TableWithColumnsExtractor;
 import io.github.mfvanek.pg.core.checks.host.AbstractCheckOnHost;
@@ -49,9 +50,9 @@ public class AllPrimaryKeysMustBeNamedAsIdCheckOnHost extends AbstractCheckOnHos
 
     @Override
     protected List<TableWithColumns> doCheck(final PgContext pgContext) {
-        return jdbcClient.sql(checkInfo.getSqlQuery())
+        return jdbcClient.sql(checkInfo.getSqlQuery().getSql())
             .param("schema_name_param", pgContext.getSchemaName())
-            .query(rowMapper::mapRow)
+            .query((rs, rowNum) -> rowMapper.extractData(JdbcDbRow.of(rs)))
             .list();
     }
 }

@@ -11,9 +11,9 @@ import io.github.mfvanek.pg.connection.PrimaryHostDeterminerImpl;
 import io.github.mfvanek.pg.connection.factory.ConnectionCredentials;
 import io.github.mfvanek.pg.connection.factory.HighAvailabilityPgConnectionFactory;
 import io.github.mfvanek.pg.connection.factory.HighAvailabilityPgConnectionFactoryImpl;
-import io.github.mfvanek.pg.connection.factory.PgConnectionFactoryImpl;
 import io.github.mfvanek.pg.connection.host.PgHost;
 import io.github.mfvanek.pg.connection.host.PgHostImpl;
+import io.github.mfvanek.pg.connection.jdbc.factory.JdbcPgConnectionFactory;
 import io.github.mfvanek.pg.index.health.demo.without.spring.utils.Consts;
 import io.github.mfvanek.pg.index.health.demo.without.spring.utils.MigrationRunner;
 import io.github.mfvanek.pg.testing.PostgreSqlContainerWrapper;
@@ -54,7 +54,7 @@ public abstract class DatabaseAwareTestBase {
     @NonNull
     protected static HighAvailabilityPgConnectionFactory getConnectionFactory() {
         return new HighAvailabilityPgConnectionFactoryImpl(
-            new PgConnectionFactoryImpl(),
+            new JdbcPgConnectionFactory(),
             new PrimaryHostDeterminerImpl());
     }
 }
