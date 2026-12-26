@@ -25,6 +25,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(final HttpSecurity http) {
         return http
             .csrf(AbstractHttpConfigurer::disable) //NOSONAR
+            .cors(Customizer.withDefaults()) // Preflight requests have no credentials and must be handled before authorization
             .authorizeHttpRequests(authz -> authz.anyRequest().authenticated())
             .httpBasic(Customizer.withDefaults())
             .build();

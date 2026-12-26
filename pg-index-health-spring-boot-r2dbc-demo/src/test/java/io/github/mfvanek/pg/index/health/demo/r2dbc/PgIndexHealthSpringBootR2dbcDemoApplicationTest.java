@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.dao.DataAccessException;
-import org.springframework.web.reactive.config.WebFluxConfigurer;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
 
 import javax.sql.DataSource;
 
@@ -35,8 +35,8 @@ class PgIndexHealthSpringBootR2dbcDemoApplicationTest extends BasePgIndexHealthD
         assertThat(context.getBean("highAvailabilityPgConnection", HighAvailabilityPgConnection.class)
             .getConnectionToPrimary().getHost().getPgUrl())
             .startsWith("r2dbc:postgresql://");
-        assertThat(context.getBean("corsConfigurer"))
-            .isInstanceOf(WebFluxConfigurer.class);
+        assertThat(context.getBean("corsConfigurationSource"))
+            .isInstanceOf(CorsConfigurationSource.class);
     }
 
     @Test

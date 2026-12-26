@@ -9,6 +9,7 @@ package io.github.mfvanek.pg.index.health.demo.r2dbc.controller;
 
 import io.github.mfvanek.pg.index.health.demo.r2dbc.utils.BasePgIndexHealthDemoSpringBootTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -86,5 +87,37 @@ class DbHealthControllerTest extends BasePgIndexHealthDemoSpringBootTest {
                 "unique_indexes_with_nullable_columns:0",
                 "unique_indexes_containing_another_unique_key:0"
             );
+    }
+
+    @Test
+    void preflightRequestShouldNotRequireAuthorization() {
+        final HttpHeaders headers = webTestClient.options()
+            .uri("/db/health")
+            .header(HttpHeaders.ORIGIN, "http://localhost:8090")
+            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")
+            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "authorization")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody().isEmpty()
+            .getResponseHeaders();
+
+        assertThat(headers.getAccessControlAllowOrigin())
+            .isEqualTo("*");
+        assertThat(headers.getAccessControlAllowHeaders())
+            .containsExactly("authorization");
+    }
+
+    @Test
+    void crossOriginRequestShouldStillRequireAuthorization() {
+        final HttpHeaders headers = webTestClient.get()
+            .uri("/db/health")
+            .header(HttpHeaders.ORIGIN, "http://localhost:8090")
+            .exchange()
+            .expectStatus().isUnauthorized()
+            .expectBody().isEmpty()
+            .getResponseHeaders();
+
+        assertThat(headers.getAccessControlAllowOrigin())
+            .isEqualTo("*");
     }
 }
