@@ -20,6 +20,8 @@ Demo project for [pg-index-health](https://github.com/mfvanek/pg-index-health) l
   * Without Spring/Spring Boot
 * [pg-index-health-spring-boot-demo](pg-index-health-spring-boot-demo)
   * With Spring Boot
+* [pg-index-health-spring-boot-r2dbc-demo](pg-index-health-spring-boot-r2dbc-demo)
+  * With Spring Boot on the reactive stack (WebFlux and R2DBC)
 * [pg-index-health-spring-boot-kotlin-demo](pg-index-health-spring-boot-kotlin-demo)
   * With Spring Boot in Kotlin 
 
