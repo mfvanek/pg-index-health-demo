@@ -36,6 +36,7 @@ class SecurityConfig {
      *
      * This method sets up security rules that:
      * - Disable CSRF protection (suitable for stateless APIs)
+     * - Handle CORS requests according to [corsConfigurer]
      * - Require authentication for all requests
      * - Enable HTTP Basic authentication
      *
@@ -47,6 +48,7 @@ class SecurityConfig {
     @Throws(Exception::class)
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain = http
         .csrf { obj: AbstractHttpConfigurer<*, HttpSecurity> -> obj.disable() } // NOSONAR
+        .cors(Customizer.withDefaults()) // Preflight requests must be handled before authorization
         .authorizeHttpRequests { authz -> authz.anyRequest().authenticated() }
         .httpBasic(Customizer.withDefaults())
         .build()

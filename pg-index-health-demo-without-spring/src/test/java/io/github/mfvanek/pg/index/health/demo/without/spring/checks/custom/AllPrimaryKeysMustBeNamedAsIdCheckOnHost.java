@@ -11,7 +11,6 @@ import io.github.mfvanek.pg.connection.PgConnection;
 import io.github.mfvanek.pg.core.checks.common.StandardCheckInfo;
 import io.github.mfvanek.pg.core.checks.extractors.TableWithColumnsExtractor;
 import io.github.mfvanek.pg.core.checks.host.AbstractCheckOnHost;
-import io.github.mfvanek.pg.core.utils.NamedParametersParser;
 import io.github.mfvanek.pg.model.table.TableWithColumns;
 import org.jspecify.annotations.NullMarked;
 
@@ -20,7 +19,7 @@ public class AllPrimaryKeysMustBeNamedAsIdCheckOnHost extends AbstractCheckOnHos
 
     public AllPrimaryKeysMustBeNamedAsIdCheckOnHost(final PgConnection pgConnection) {
         super(TableWithColumns.class, pgConnection,
-            StandardCheckInfo.ofStatic("ALL_PRIMARY_KEYS_MUST_BE_NAMED_AS_ID", NamedParametersParser.parse("""
+            StandardCheckInfo.ofStatic("ALL_PRIMARY_KEYS_MUST_BE_NAMED_AS_ID", """
                 select
                     pc.oid::regclass::text as table_name,
                     pg_table_size(pc.oid) as table_size,
@@ -36,7 +35,7 @@ public class AllPrimaryKeysMustBeNamedAsIdCheckOnHost extends AbstractCheckOnHos
                     nsp.nspname = :schema_name_param::text
                 group by pc.relname, pc.oid, c.conkey
                 having bool_and(col.attname <> 'id') /* the primary key is not named 'id' */
-                order by table_name;""")),
+                order by table_name;"""),
             TableWithColumnsExtractor.of());
     }
 }

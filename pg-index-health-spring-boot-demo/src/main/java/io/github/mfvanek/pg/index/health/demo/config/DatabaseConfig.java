@@ -20,7 +20,6 @@ import javax.sql.DataSource;
 @Configuration(proxyBeanMethods = false)
 public class DatabaseConfig {
 
-    @SuppressWarnings({"java:S2095", "java:S1452"})
     @Bean(initMethod = "start", destroyMethod = "stop")
     public PostgreSQLContainer postgreSqlContainer() {
         return new PostgreSQLContainer("postgres:19.0")
